@@ -808,7 +808,7 @@ body.gnMkOpen #sMark{display:none!important}
 .pbgrid .btn{margin:0!important;width:100%;min-height:42px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:8px 10px;font-size:13.5px}
 .pbgrid>.btn:last-child:nth-child(odd){grid-column:1/-1}
 .leaflet-popup-content img.pimg{display:block;width:100%;height:120px;object-fit:cover;border-radius:10px;margin:6px 0 2px}
-#pvDl{border:0;border-radius:10px;padding:8px 12px;background:#1a73e8;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+#pvX,#pvDl{flex:none;width:46px;height:46px;border:0;border-radius:50%;padding:0;color:#fff;background:rgba(0,0,0,.5)}#pvDl{background:rgba(26,115,232,.92)}#pvX svg,#pvDl svg{width:24px;height:24px}
 /* صفحه‌ی ورود: ثابت (بدون جابه‌جایی)، قفل، پس‌زمینه‌ی نقشه‌ی شهری کم‌رنگ، عنوان حالت */
 #gnGate{overflow-x:hidden!important;touch-action:pan-y;color:#1f6f5c}
 #gnGate .gnw{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;pointer-events:none!important;padding:0!important;border:0!important}
@@ -831,7 +831,36 @@ html[data-theme=dark] #gnBg{opacity:.45;color:#6fc3a9}
 .camShutter{width:80px;height:80px;border-radius:50%;border:4px solid #fff;background:transparent;padding:4px;cursor:pointer;box-sizing:border-box}
 .camShutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
 .camShutter:active i{transform:scale(.86)}
+
+/* ===== v52: login — map background (login-bg.jpg, faint), transparent form, no extra frames ===== */
+#gnGate::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url("login-bg.jpg") center center/contain no-repeat;opacity:0;transition:opacity .4s;filter:brightness(1.1) saturate(.9);mix-blend-mode:multiply}
+html[data-theme=dark] #gnGate::before{mix-blend-mode:normal}
+html.gn-bgimg #gnGate::before{opacity:.24}
+html[data-theme=dark].gn-bgimg #gnGate::before{opacity:.16}
+html.gn-bgimg #gnBg{display:none}
+#gnGate #gnCard{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:8px 6px 6px}
+#gnGate .gnl,#gnGate .gnh,#gnGate .gns,#gnGate .gnq,#gnGate .gnck{color:#12352b;text-shadow:0 0 6px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}
+html[data-theme=dark] #gnGate .gnl,html[data-theme=dark] #gnGate .gnh,html[data-theme=dark] #gnGate .gns,html[data-theme=dark] #gnGate .gnq,html[data-theme=dark] #gnGate .gnck{color:#e8f3ef;text-shadow:0 0 6px rgba(0,0,0,.8)}
+#gnGate .gnn{text-shadow:0 0 8px rgba(255,255,255,.9)}
+#gnGate input[type=text],#gnGate input[type=password]{background:rgba(255,255,255,.66)!important;border:1px solid rgba(31,111,92,.55)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+html[data-theme=dark] #gnGate input[type=text],html[data-theme=dark] #gnGate input[type=password]{background:rgba(30,34,40,.62)!important;border-color:rgba(255,255,255,.35)!important}
+#gnGate .gncap{border:0!important;padding:0!important;margin-top:10px}
+#gnGate .gnch button{background:rgba(255,255,255,.66)}
+#gnGate .gnch button.on{background:#1f6f5c}
+#gnGate .gnlink{text-shadow:0 0 6px rgba(255,255,255,.95)}
+/* v52b: برجسته‌تر کردن فرم ورود */
+html.gn-bgimg #gnGate{background:linear-gradient(180deg,#f4fbfd,#e3f3f7)!important}
+#gnGate .gnn{font-size:34px;font-weight:900;color:#0f5b4a}
+#gnGate .gnl{font-size:14.5px;font-weight:800}
+#gnGate input[type=text],#gnGate input[type=password]{background:rgba(255,255,255,.9)!important;border:2px solid #1f6f5c!important;border-radius:12px;font-size:17px;font-weight:600;min-height:50px;box-shadow:0 4px 14px rgba(15,91,74,.22)}
+html[data-theme=dark] #gnGate input[type=text],html[data-theme=dark] #gnGate input[type=password]{background:rgba(30,34,40,.85)!important;border-color:#6fc3a9!important}
+#gnGate .gnbtn{min-height:52px;font-size:17px;font-weight:800;border-radius:12px;box-shadow:0 8px 22px rgba(15,91,74,.42)}
+#gnGate .gnbadge{box-shadow:0 10px 26px rgba(15,91,74,.5),0 0 0 8px rgba(255,255,255,.7)}
+#gnGate .gnlink{font-size:14.5px;font-weight:700}
+#gnGate .gnic{z-index:2}#gnGate .gnt{z-index:2;background:transparent!important}
 </style>
+<script>(function(){try{var i=new Image();i.onload=function(){document.documentElement.classList.add('gn-bgimg')};i.src='login-bg.jpg'}catch(e){}})();</script>
+
 <script>
 /* v22: promise-based confirm dialog (replaces native confirm: no site title, Persian buttons) */
 var dlg=(function(){var bg,tx,ok,no,res=null;
@@ -990,7 +1019,7 @@ return new Promise(function(r){res=r})}})();
 <div id="cam" style="display:none;position:fixed;inset:0;z-index:20500;background:#000">
 <video id="camV" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
 <div class="camTop"><button type="button" class="camIc" id="camX" aria-label="انصراف و خروج" title="انصراف و خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="camHint">دوربین را به سمت هدف بگیرید و دکمه‌ی گرد را بزنید</div><span style="width:50px"></span></div>
-<div class="camBot"><button type="button" class="camIc" id="camDl" aria-label="ذخیره‌ی نسخه‌ای از عکس در حافظه‌ی گوشی" aria-pressed="false" title="ذخیره‌ی نسخه‌ای از عکس در حافظه‌ی گوشی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button type="button" id="camShot" class="camShutter" aria-label="گرفتن عکس"><i></i></button><button type="button" class="camIc" id="camSw" aria-label="چرخش دوربین" title="چرخش دوربین"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.6M4 13a8 8 0 0 0 14.5 4.6"/><path d="M5.5 3v4h4M18.5 21v-4h-4"/></svg></button></div></div>
+<div class="camBot"><span style="width:50px;height:50px;flex:none" aria-hidden="true"></span><button type="button" id="camShot" class="camShutter" aria-label="گرفتن عکس"><i></i></button><button type="button" class="camIc" id="camSw" aria-label="چرخش دوربین" title="چرخش دوربین"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.6M4 13a8 8 0 0 0 14.5 4.6"/><path d="M5.5 3v4h4M18.5 21v-4h-4"/></svg></button></div></div>
 
 <div id="scan" style="display:none;position:absolute;inset:0;z-index:1200;background:#000">
 <video id="scanV" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
@@ -1061,7 +1090,7 @@ return new Promise(function(r){res=r})}})();
 <div id="rtInfo" style="font-size:14px;margin-top:4px"></div></div>
 
 <div id="pv" style="display:none;position:fixed;inset:0;z-index:2000;background:#000;touch-action:none">
-<div id="pvTop"><button class="btn r" id="pvX">✕ خروج</button><button type="button" id="pvDl">⬇ دانلود</button><span id="pvCap" style="flex:1;text-align:center;font-size:13px"></span><span id="pvN" style="font-size:12px"></span></div>
+<div id="pvTop"><button type="button" class="camIc" id="pvX" aria-label="خروج" title="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button><button type="button" class="camIc" id="pvDl" aria-label="دانلود عکس" title="دانلود عکس"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><span id="pvCap" style="flex:1;text-align:center;font-size:13px"></span><span id="pvN" style="font-size:12px"></span></div>
 <div id="pvBox" style="position:absolute;inset:0;overflow:hidden;touch-action:none"><img id="pvImg" alt="" draggable="false" style="position:absolute;top:0;left:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;visibility:hidden"></div>
 <button id="pvPrev" aria-label="قبلی">›</button><button id="pvNext" aria-label="بعدی">‹</button>
 </div>
@@ -3564,6 +3593,10 @@ function kvRow(L_,refresh){
 function rebuild(L_){L_.lyr.clearLayers();L_.lyr.addData(L_.geo);if(L_.labL)L_.labL.invalidate();saveL(L_);renderList()}
 /* محدوده‌ی شناسایی و خط مبدأ همیشه خط‌چین و بدون رنگ داخلی نمایش داده می‌شوند */
 const isZoneF=f=>{const n=f&&f.properties&&f.properties['نوع'];return n==='محدوده شناسایی'||n==='خط مبدأ'||n==='محدوده شمارش'};
+/* v52: ردیف‌های «محدوده شناسایی / نقطه مبدأ / خط مبدأ / محدوده شمارش» فقط برای نمایش روی نقشه‌اند و در فایل خروجی و بارگذاری مجدد نمی‌آیند */
+const ZONE_TYPES=['محدوده شناسایی','نقطه مبدأ','خط مبدأ','محدوده شمارش'];
+const isZoneRow=f=>{const n=f&&f.properties&&f.properties['نوع'];return ZONE_TYPES.includes(n)};
+function expGeo(L_,geo){if(!L_||!L_.res||!geo||!geo.features)return geo;return Object.assign({},geo,{features:geo.features.filter(f=>!isZoneRow(f))})}
 function mkLayer(name,geo,user,sv){
  const id=sv?sv.id:++lid;
  const L_={id,name,geo,color:sv?sv.color:(user?'#c0392b':colors[(id-1)%colors.length]),icon:sv?sv.icon:(user?'pin':'circle'),on:sv?sv.on!==false:true,user:!!user,res:!!(sv&&sv.res)};
@@ -3585,9 +3618,11 @@ function mkLayer(name,geo,user,sv){
  layers.push(L_);ctl.addOverlay(L_.lyr,esc(name));if(L_.on)L_.lyr.addTo(map);
  return L_}
 function addLayer(name,geo){
- normGC(geo);const L_=mkLayer(name,geo,false);saveL(L_);
+ normGC(geo);
+ let zr=0;{const fs0=geo.features||[],keep=fs0.filter(f=>!isZoneRow(f));if(keep.length&&keep.length<fs0.length){zr=fs0.length-keep.length;geo.features=keep}}
+ const L_=mkLayer(name,geo,false);saveL(L_);
  try{map.fitBounds(L_.lyr.getBounds(),{padding:[30,30]})}catch(e){}
- renderList();PH.migGeo(geo).then(n=>{if(n)saveL(L_)}).catch(()=>{});const vc=vcount(geo);toast(`«${name}» بارگذاری شد: ${geo.features.length} عارضه، ${vc.toLocaleString('en')} رأس`+(vc>400000?' — لایه سنگین است؛ در صورت کندی داده‌ی ساده‌شده بارگذاری کنید':''),vc>400000?7000:3000);return L_}
+ renderList();PH.migGeo(geo).then(n=>{if(n)saveL(L_)}).catch(()=>{});const vc=vcount(geo);toast(`«${name}» بارگذاری شد: ${geo.features.length} عارضه، ${vc.toLocaleString('en')} رأس`+(zr?` — ${zr} ردیف محدوده/نقطه‌ی مبدأ شناسایی (فقط نمایشی) وارد نشد`:'')+(vc>400000?' — لایه سنگین است؛ در صورت کندی داده‌ی ساده‌شده بارگذاری کنید':''),(vc>400000||zr)?7000:3000);return L_}
 function stats(geo){let p=0,l=0,a=0;turf.flattenEach(geo,f=>{const t=f.geometry.type;if(t==='Point')p++;else if(t==='LineString')l++;else a++});return{p,l,a}}
 /* v22: zoom to a layer (bbox from data, keeps the extent visible above the open panel) */
 function zoomLayer(L_){
@@ -3667,7 +3702,7 @@ $('cDone').onclick=()=>{
 function tehParts(d,loc){const o={};new Intl.DateTimeFormat(loc,{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o}
 function jalali(d=new Date()){try{const o=tehParts(d,'fa-IR-u-ca-persian');return `${o.year}-${o.month}-${o.day} ${o.hour}:${o.minute}`}catch(e){return''}}
 function greg(d=new Date()){try{const o=tehParts(d,'en-US-u-ca-gregory-nu-latn');return `${o.year}-${o.month}-${o.day} ${o.hour}:${o.minute}:${o.second}`}catch(e){return d.toISOString().slice(0,19).replace('T',' ')}}
-const DATE_KEYS=['تاریخ شمسی','تاریخ ویرایش','زمان'];
+const DATE_KEYS=['تاریخ شمسی','تاریخ ویرایش','زمان','زمان ویرایش'];
 function migVal(k,v){
  if(typeof v!=='string')return v;
  if(k==='تاریخ شمسی'||k==='تاریخ ویرایش'){const m=v.match(/^([0-9۰-۹]{4})[\/-]([0-9۰-۹]{2})[\/-]([0-9۰-۹]{2})\s*-?\s*([0-9۰-۹]{2}:[0-9۰-۹]{2})$/);if(m)return `${m[1]}-${m[2]}-${m[3]} ${m[4]}`}
@@ -3700,7 +3735,10 @@ function applyStamp(f,fx,kind){
   p[UK.lat]=+fx.lat.toFixed(7);p[UK.lon]=+fx.lon.toFixed(7);p[UK.acc]=Math.round(fx.acc*10)/10;
   const d=userDist(fx,f.geometry);if(d!=null)p[UK.dist]=Math.round(d*10)/10;
   p[UK.st]='ثبت شد'}
- else p[UK.st]='دریافت نشد'}
+ else p[UK.st]='دریافت نشد';
+ /* v52: تاریخ و زمان ثبت / ویرایش همیشه درج می‌شود (در ثبت روی لایه‌ی مقصد و در ویرایش مشخصات هم) */
+ if(kind==='ویرایش'){p['تاریخ ویرایش']=jalali();p['زمان ویرایش']=greg()}
+ else{if(p['تاریخ شمسی']==null||p['تاریخ شمسی']===''){const j=jalali();if(j)p['تاریخ شمسی']=j}if(p['زمان']==null||p['زمان']==='')p['زمان']=greg()}}
 
 /* ---------- Analysis result layers (count / identify): stored as layers so they can be exported from the Save menu ---------- */
 const geoFa=g=>!g?'—':/Point/.test(g.type)?'نقطه':/Line/.test(g.type)?'خط':/Polygon/.test(g.type)?'چندضلعی':'ترکیبی';
@@ -3938,6 +3976,7 @@ async function cRegister(poly,area,found,tot){
 
 /* ---------- Export helpers: CSV ---------- */
 function csvOf(sel){
+ sel=sel.map(L_=>L_.res?{name:L_.name,geo:expGeo(L_,L_.geo)}:L_);
  const cols=[],seen=new Set(),isP=v=>typeof v==='string'&&(DATA_IMG.test(v)||v.startsWith('photo:'));
  sel.forEach(L_=>L_.geo.features.forEach(f=>{const p=f.properties||{};for(const k in p)if(!seen.has(k)){seen.add(k);cols.push(k)}}));
  const q=v=>{v=v===null||v===undefined?'':typeof v==='object'?JSON.stringify(v):String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -4014,10 +4053,8 @@ $('camSw').onclick=async()=>{camFace=camFace==='environment'?'user':'environment
 $('camShot').onclick=()=>{const v=$('camV');if(!v.videoWidth)return toast('دوربین هنوز آماده نیست');
  const k=Math.min(1,1024/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);if(camSave)camSaveFull(v);camClose(c.toDataURL('image/jpeg',.72))};
-let camSave=false;try{camSave=localStorage.getItem('webgis_camsave')==='1'}catch(e){}
+let camSave=false;try{localStorage.removeItem('webgis_camsave')}catch(e){}
 function camSaveFull(v){try{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{if(b)saveBlob('photo-'+stampNow()+'.jpg',b,['image/jpeg'],false)},'image/jpeg',.95)}catch(e){}}
-function camDlUI(){const b=$('camDl');b.classList.toggle('on',camSave);b.setAttribute('aria-pressed',camSave?'true':'false')}
-$('camDl').onclick=()=>{camSave=!camSave;try{localStorage.setItem('webgis_camsave',camSave?'1':'0')}catch(e){}camDlUI();toast(camSave?'ذخیره‌ی نسخه‌ای از هر عکس در حافظه‌ی گوشی فعال شد':'ذخیره در حافظه‌ی گوشی خاموش شد',2500)};camDlUI();
 async function shootPhoto(cb,fb){const r=await camOpen();if(r===false){if(fb)fb.click();return}if(r)cb(r)}
 function rmPend(){if(pend){map.removeLayer(pend);pend=null}}
 let mkPicking=false;
@@ -4941,12 +4978,12 @@ async function buildQgis(sel){
  zip.file('README.txt',`بسته خروجی ژئونگار برای QGIS — ${jalali()}\r\n\r\n1) پوشه ZIP را کامل Extract کنید (نه اینکه داخل ZIP باز کنید).\r\n2) فایل geonegar.qgs را در QGIS 3.x باز کنید.\r\n   اگر پروژه باز نشد: فایل‌های *.geojson را به QGIS بکشید و رها کنید (سیستم مختصات EPSG:4326).\r\n3) عکس‌ها در پوشه photos/ هستند و مسیر نسبی آن‌ها در فیلد photo ذخیره شده است.\r\n   - نمایش با Map Tips: View > Show Map Tips و نگه داشتن ماوس روی عارضه.\r\n   - نمایش در فرم: Layer Properties > Attributes Form > فیلد photo > Widget Type = Attachment (Relative to project path).\r\n\r\nلایه‌ها: ${en.length} | عکس‌ها: ${pn}\r\n${en.map(e=>e.file+' = '+e.name).join('\r\n')}\r\n`);
  return{blob:await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:4}}),n:en.length,pn}}
 $('svGo').onclick=async()=>{
- const sel=layers.filter(l=>svSel.has(l.id));
- if(!sel.length)return toast('حداقل یک لایه را انتخاب کنید');
+ const sel=layers.filter(l=>svSel.has(l.id)&&!(l.res&&!expGeo(l,l.geo).features.length));
+ if(!sel.length)return toast(layers.some(l=>svSel.has(l.id))?'این نتیجه فقط محدوده‌ی شناسایی دارد و عارضه‌ای برای ذخیره در فایل ندارد':'حداقل یک لایه را انتخاب کنید',5000);
  if(!sel.some(l=>l.geo.features.length))return toast('لایه‌های انتخابی خالی هستند');
  const fmt=$('svFmt').value,sh=$('svShare').checked,b=$('svGo');b.disabled=true;
  try{
-  const selI=await Promise.all(sel.map(async L_=>({id:L_.id,name:L_.name,geo:await PH.inlineGeo(L_.geo)})));
+  const selI=await Promise.all(sel.map(async L_=>({id:L_.id,name:L_.name,geo:expGeo(L_,await PH.inlineGeo(L_.geo))})));
   if(fmt==='geojson'){
    if(selI.length===1)await dl(selI[0].name,{type:'FeatureCollection',features:selI[0].geo.features});
    else{const fs=[];selI.forEach(L_=>L_.geo.features.forEach(f=>fs.push({type:'Feature',properties:Object.assign({},f.properties,{'لایه':L_.name}),geometry:f.geometry})));
