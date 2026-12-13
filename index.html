@@ -9353,19 +9353,21 @@ if(typeof window!=='undefined')window.GN_DASH={open,close,refresh:run};
   var ic={denied:'🔒',off:'📍',timeout:'🛰️'}[st];
   var steps;
   if(st==='denied')steps=NATIVE?['دکمه‌ی «باز کردن تنظیمات» را بزنید.','گزینه‌ی «مجوزها (Permissions)» ← «موقعیت مکانی» را باز کنید.','«اجازه فقط هنگام استفاده از برنامه» را انتخاب کنید و برگردید.']
-   :['روی نماد قفل کنار آدرس سایت بزنید.','«مجوزها» یا «Permissions» ← «موقعیت مکانی» را روی «اجازه» بگذارید.','به برنامه برگردید و دوباره روی «مختصات من» بزنید.'];
-  else if(st==='off')steps=NATIVE?['دکمه‌ی «باز کردن تنظیمات موقعیت» را بزنید.','کلید «موقعیت مکانی (Location)» را روشن کنید.','به برنامه برگردید و دوباره روی «مختصات من» بزنید.']
-   :['نوار بالای گوشی را پایین بکشید.','دکمه‌ی «موقعیت مکانی» یا «Location» (🔍📍) را روشن کنید.','به برنامه برگردید و دوباره روی «مختصات من» بزنید.'];
+   :['روی نماد قفل کنار آدرس سایت بزنید.','«مجوزها» یا «Permissions» ← «موقعیت مکانی» را روی «اجازه» بگذارید.','به برنامه برگردید؛ خودکار دوباره بررسی می‌شود.'];
+  else if(st==='off')steps=NATIVE?['دکمه‌ی «باز کردن تنظیمات موقعیت» را بزنید.','کلید «موقعیت مکانی (Location)» را روشن کنید.','به برنامه برگردید؛ خودکار پیدا می‌شود.']
+   :['نوار بالای گوشی را پایین بکشید.','دکمه‌ی «موقعیت مکانی» یا «Location» (🔍📍) را روشن کنید.','به برنامه برگردید؛ خودکار پیدا می‌شود.'];
   else steps=['به فضای باز یا کنار پنجره بروید.','چند ثانیه صبر کنید؛ بدون اینترنت هم GPS کار می‌کند ولی بار اول کمی طول می‌کشد.','در تنظیمات موقعیت، حالت «دقت بالا» بهتر است.'];
   var lis=steps.map(function(s){return'<li>'+esc(s)+'</li>'}).join('');
   var btn=(NATIVE&&st!=='timeout'?'<button type="button" class="p" id="gpsOpen">'+(st==='denied'?'باز کردن تنظیمات برنامه':'باز کردن تنظیمات موقعیت')+'</button>':'')
-   +'<button type="button" class="'+(NATIVE&&st!=='timeout'?'g':'p')+'" id="gpsClose">بستن</button>';
-  return'<div class="gb"><div class="gi">'+ic+'</div><h3>'+esc(ttl)+'</h3><div class="gt">برای نمایش جایگاه شما روی نقشه، موقعیت مکانی گوشی باید روشن باشد. <b>اینترنت لازم نیست</b> و موقعیت شما به جایی ارسال نمی‌شود.</div><ol>'+lis+'</ol><div class="gs">بعد از انجام مراحل، دوباره روی دکمه‌ی «مختصات من» بزنید تا بررسی شود.</div><div class="gr">'+btn+'</div></div>'}
+   +'<button type="button" class="'+(NATIVE&&st!=='timeout'?'g':'p')+'" id="gpsRetry">تلاش دوباره</button><button type="button" class="g" id="gpsClose">بستن</button>';
+  return'<div class="gb"><div class="gi">'+ic+'</div><h3>'+esc(ttl)+'</h3><div class="gt">برای نمایش جایگاه شما روی نقشه، موقعیت مکانی گوشی باید روشن باشد. <b>اینترنت لازم نیست</b> و موقعیت شما به جایی ارسال نمی‌شود.</div><ol>'+lis+'</ol><div class="gs" id="gpsSt">⏳ برنامه هر چند ثانیه خودش دوباره بررسی می‌کند ...</div><div class="gr">'+btn+'</div></div>'}
  function ok(){close();t('✔ GPS فعال شد',2500);try{var b=document.getElementById('bM');if(b)b.click()}catch(e){}}
  window.gpsGuide=function(e){
-  var b=el();if(b.classList.contains('show'))return;var code=e&&e.code||2;cur=code;b.innerHTML=body(code);b.classList.add('show');
+  var code=e&&e.code||2;cur=code;var b=el();b.innerHTML=body(code);b.classList.add('show');
   var o=document.getElementById('gpsOpen');if(o)o.onclick=openSettings;
-  document.getElementById('gpsClose').onclick=close};
+  document.getElementById('gpsRetry').onclick=function(){var s=document.getElementById('gpsSt');if(s)s.textContent='⏳ در حال بررسی ...';stop();startAuto(ok)};
+  document.getElementById('gpsClose').onclick=close;
+  startAuto(ok)};
  /* اولین اجرای APK: پرسش مجوز با توضیح ساده */
  function firstRun(){
   if(!NATIVE)return;var K='gn_gps_ok';try{if(localStorage.getItem(K)==='1')return}catch(e){}
