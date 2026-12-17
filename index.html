@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" class="gn-locked">
 <head>
+<script>
+/* بررسی نسخه‌ی جدید در همان ابتدای اجرا، پیش از صفحه‌ی ورود */
+(async()=>{try{const sw=navigator.serviceWorker;if(!sw||!sw.controller||!navigator.onLine||!window.caches)return;
+const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);const x=await(await fetch('./sw.js?u='+Date.now(),{cache:'no-store',signal:c.signal})).text();clearTimeout(t);
+const v=(x.match(/const V='([^']+)'/)||[])[1];if(!v||await caches.has(v)||sessionStorage.getItem('gnU')===v)return;sessionStorage.setItem('gnU',v);
+const d=document.createElement('div');d.textContent='در حال به‌روزرسانی نسخه…';d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0f2822;color:#fff;display:flex;align-items:center;justify-content:center;font:16px sans-serif;direction:rtl';document.documentElement.appendChild(d);
+setTimeout(()=>d.remove(),25000);sw.addEventListener('controllerchange',()=>location.reload());const r=await sw.getRegistration();await r.update()}catch(e){}})();
+</script>
 <script>/* GN-LITE-ISOLATE: داده‌ی نسخه‌ی سبک جدا از نسخه‌ی کامل */
 (function(){try{var P='lite:',pr=Storage.prototype,gi=pr.getItem,si=pr.setItem,ri=pr.removeItem,ki=pr.key,ln=Object.getOwnPropertyDescriptor(pr,'length').get;
 function own(st){var a=[],n=ln.call(st),k;for(var i=0;i<n;i++){k=ki.call(st,i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}
@@ -9586,7 +9594,7 @@ if(typeof window!=='undefined')window.GN_DASH={open,close,refresh:run};
 <script>
 /* ===== .05: Snap و مرز مشترک در «نشانگر» ===== */
 (()=>{let mode=0,busy=false,ov=null;const names=['کوتاه','دیگر','مستقیم'];
-const T=()=>mkTgtLayer(),parts=()=>{const o=[],t=T();if(t)mkAllFeats(t).forEach(f=>snapParts(f.geometry,o));return o};
+const T=()=>mkTgtLayer(),parts=()=>{const o=[],t=T();if(t)mkAllFeats(t).forEach(f=>snapParts(f.geometry,o));if(mkType==='ln')layers.forEach(l=>{if(l!==t&&!l.virt&&l.lyr&&map.hasLayer(l.lyr))(l.geo.features||[]).forEach(f=>{if(f.geometry&&/LineString/.test(f.geometry.type))snapParts(f.geometry,o)})});return o};
 const tol=()=>map.distance(map.containerPointToLatLng([0,0]),map.containerPointToLatLng([22,0]));
 function snap(ll){const m=tol();let end=null,best=null;
  parts().forEach(c=>{[c[0],c[c.length-1]].forEach(v=>{const d=map.distance(ll,[v[1],v[0]]);if(d<=m&&(!end||d<end.d))end={d,v}});
@@ -9625,7 +9633,7 @@ const save0=mkSaveTarget;mkSaveTarget=async(kind,lat,lon)=>{const t=T();if(!t||k
    if(hit.length){how=await choose('چندضلعی با پلیگون مقصد هم‌پوشانی دارد:',[['clip','بریدن از عارضه‌ی جدید'],['keep','ماندن داخل اصلی'],['cut','کم‌کردن از اصلی']]);if(!how)return;
     if(how==='clip'){let g=nf;for(const f of hit){g=g&&turf.difference(g,f)}if(!g)return toast('بعد از برش چیزی باقی نمی‌ماند');
      ov={f:g,a:turf.area(g),per:turf.length(turf.polygonToLine(g),{units:'kilometers'})*1000}}}}
-  const need=parts().some(c=>verts.some(p=>{const b=nearPart(c,p.lng,p.lat,.08);return b&&b.vd>.03}));
+  const need=kind==='pg'&&parts().some(c=>verts.some(p=>{const b=nearPart(c,p.lng,p.lat,.08);return b&&b.vd>.03}));
   if(need)nodes=await dlg('روی خط/مرز لایه‌ی مقصد Node ساخته شود؟');
   const n0=t.geo.features.length,nf=how==='cut'?pgStats().f:null;await save0(kind,lat,lon);
   if(t.geo.features.length===n0)return;
@@ -9713,6 +9721,15 @@ const nav=updNav;updNav=function(){const x=nav.apply(this,arguments);if(!myPos||
  if(e){if(!e.firstChild)e.appendChild(document.createElement('i'));const on=head!==null&&Date.now()-moved<10000;e.classList.toggle('dir',on);if(on)e.firstChild.style.transform='rotate('+head+'deg)'}
  if(follow&&!busy()){const p=map.latLngToContainerPoint(myPos),s=map.getSize();if(Math.abs(p.x-s.x/2)>s.x*.15||Math.abs(p.y-s.y/2)>s.y*.15)map.panTo(myPos,{animate:true,duration:.5})}
  return x}})();
+</script>
+<script>
+/* خط: ساخت Node روی همه‌ی خطوط روشن، با یا بدون لایه‌ی مقصد */
+(()=>{const save=saveLine;saveLine=async function(){const pts=ln.pts.slice(),was=mkMode,found=[];
+layers.forEach(l=>{if(l.virt||!l.lyr||!map.hasLayer(l.lyr))return;(l.geo.features||[]).forEach(f=>{if(!f.geometry||!/LineString/.test(f.geometry.type))return;const P=[];snapParts(f.geometry,P);
+P.forEach(c=>pts.forEach(p=>{const b=nearPart(c,p.lng,p.lat,.08);if(b&&b.vd>.03)found.push({l,c,p})}))})});
+const x=await save.apply(this,arguments);
+if(was&&!mkMode&&found.length&&await dlg('روی خط مقصد Node ساخته شود؟')){const L2=new Set();found.forEach(({l,c,p})=>{if(!layers.includes(l))return;ensureNode(c,[+p.lng.toFixed(7),+p.lat.toFixed(7)]);L2.add(l)});L2.forEach(l=>{rebuild(l);saveL(l)})}
+return x}})();
 </script>
 </body>
 </html>
