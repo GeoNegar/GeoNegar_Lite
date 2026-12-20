@@ -9713,7 +9713,7 @@ const st=applyStamp;applyStamp=function(f,fx,kind){const x=st.apply(this,argumen
 .leaflet-tooltip.gnSpd{left:0;top:0}.gnSpd{font:bold 15px sans-serif;color:#14532d;direction:ltr;border-radius:10px}</style>
 <script>
 /* موقعیت من: سبز و سرعت هنگام حرکت، نارنجی هنگام توقف، دنبال‌کردن نقشه تا وقتی کاربر آن را جابه‌جا نکند */
-(()=>{let follow=true,zoomIn=false,last=null,at=0,head=null,kmh=0,lock=null;
+(()=>{let follow=true,zoomIn=false,last=null,at=0,head=null,kmh=0,lock=null;window.gnFollow=()=>follow;window.gnFollowSet=v=>{follow=v};
 const busy=()=>mkMode||ruler||(ed.active&&ed.mode!=='attr')||(idm.active&&idm.phase==='draw')||rt.pick||(map._popup&&map.hasLayer(map._popup));
 const brg=(a,b)=>{const r=Math.PI/180,d=(b[1]-a[1])*r,y=Math.sin(d)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos(d);return(Math.atan2(y,x)/r+360)%360};
 const awake=async()=>{try{if(watchId!==null&&!document.hidden&&navigator.wakeLock&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){}};
@@ -9819,6 +9819,92 @@ const ph=pvHide;pvHide=function(){window.gnPvMeta=null;return ph.apply(this,argu
 $('pvDl').onclick=async()=>{const im=$('pvImg');if(!im.naturalWidth)return toast('عکس هنوز بارگذاری نشده است');
  try{let by=new Uint8Array(await(await fetch(im.src)).arrayBuffer());if(!(by[0]===255&&by[1]===216)){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);by=d2b(c.toDataURL('image/jpeg',.95))}
   const x=readExif(by)||{},fm=window.gnPvMeta||{};saveBlob(safeName(pv.cap||'photo')+'-'+stampNow()+'.jpg',new Blob([inject(by,{lat:x.lat!=null?x.lat:fm.lat,lon:x.lon!=null?x.lon:fm.lon,alt:x.alt,date:pDts(x.dts)})],{type:'image/jpeg'}),['image/jpeg'],false)}catch(e){toast('ذخیره‌ی عکس ممکن نشد')}}})();
+</script>
+<style>#mapWrap{position:absolute;inset:0;z-index:0;overflow:hidden}#mapWrap .leaflet-marker-icon,#mapWrap .leaflet-popup,#mapWrap .leaflet-tooltip{rotate:calc(-1*var(--rot,0deg))}
+.me i{transform:rotate(calc(var(--hd,0deg) + var(--rot,0deg)))}#gnCompass{display:flex;align-items:center;justify-content:center;position:relative}#gnCompass svg{overflow:visible}#gnCompass #gnCmpSlash{display:none}#gnCompass.cOff{background:#eceff1}#gnCompass.cOff #gnNeedle{opacity:.38}#gnCompass.cOff #gnCmpSlash{display:block}#gnCompass.cOn:after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 1.5px #fff}</style>
+<script>
+/* چرخش نقشه: خودکار با جهت حرکت، با دو انگشت، و دکمه‌ی شمال */
+(()=>{const mapEl=map.getContainer(),wrap=document.createElement('div');wrap.id='mapWrap';wrap.className='leaflet-container';mapEl.parentNode.insertBefore(wrap,mapEl);wrap.appendChild(mapEl);if(map._controlContainer)wrap.appendChild(map._controlContainer);
+const rad=Math.PI/180,nrm=x=>((x%360)+540)%360-180,root=document.documentElement;let R=0,Rt=0,exp=false,od=0,auto=true,raf=0,gest=null,lp=null,needle=null,cbtn=null,en=true;try{en=localStorage.getItem("gnCompass")!=="0"}catch(e){}auto=en;
+const busy=()=>mkMode||ruler||(ed.active&&ed.mode!=='attr')||(idm.active&&idm.phase==='draw')||rt.pick;
+function origins(){try{map.eachLayer(l=>{if(l._icon&&l._setPos&&l._latlng)l._setPos(map.latLngToLayerPoint(l._latlng));if(l._tooltip&&l._tooltip._container&&l._tooltip._updatePosition)l._tooltip._updatePosition()});if(map._popup&&map._popup._updatePosition)map._popup._updatePosition()}catch(e){}}
+function layout(){const need=Math.abs(R)>.3||Math.abs(Rt)>.3||!!gest,w=wrap.clientWidth,h=wrap.clientHeight,d=Math.ceil(Math.hypot(w,h))+2,s=mapEl.style;
+ if(need&&(!exp||od!==d)){exp=true;od=d;s.inset='auto';s.left='50%';s.top='50%';s.width=d+'px';s.height=d+'px';s.marginLeft=s.marginTop=(-d/2)+'px';map.invalidateSize({animate:false});origins()}
+ else if(!need&&exp){exp=false;od=0;s.inset='';s.left=s.top=s.width=s.height=s.marginLeft=s.marginTop=s.transform='';map.invalidateSize({animate:false})}}
+function setRot(v){R=nrm(v);layout();if(exp)mapEl.style.transform='rotate('+R+'deg)';root.style.setProperty('--rot',R+'deg');if(needle)needle.style.transform='rotate('+R+'deg)'}
+function tick(){raf=0;const d=nrm(Rt-R);if(Math.abs(d)>.15){setRot(R+d*.2);raf=requestAnimationFrame(tick)}else if(R!==Rt){setRot(Rt)}}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+window.gnRot={get:()=>({R,Rt,exp,od,auto,en}),set:v=>{if(!en)return;auto=false;Rt=nrm(v);setRot(Rt)},north:()=>{auto=false;Rt=0;kick()},snap:()=>{Rt=0;gest=null;setRot(0)},enabled:()=>en,toggle:()=>toggle()};
+/* دکمه‌ی قطب‌نما: لمس = روشن/خاموش با اعلان؛ نگه‌داشتن = بازگشت به شمال */
+const say=m=>{try{toast(m,4200)}catch(e){}};
+function ui(){if(!cbtn)return;cbtn.classList.toggle('cOn',en);cbtn.classList.toggle('cOff',!en);cbtn.title=en?'قطب‌نما روشن است — لمس: خاموش | نگه‌داشتن: شمال':'قطب‌نما خاموش است — لمس: روشن';
+ cbtn.setAttribute('aria-pressed',en?'true':'false');cbtn.setAttribute('aria-label',en?'قطب‌نما روشن؛ برای خاموش کردن لمس کنید':'قطب‌نما خاموش؛ برای روشن کردن لمس کنید')}
+function toggle(){en=!en;if(en)sensAsk(true);else{sensStop();paintArrow(null)}try{localStorage.setItem('gnCompass',en?'1':'0')}catch(e){}gest=null;
+ if(en){auto=true;lp=null;ui();let m='🧭 قطب‌نما روشن شد: نقشه و فلش شما با جهت گوشی می‌چرخد (در سرعت، مثل خودرو، با جهت حرکت GPS) و با دو انگشت هم می‌توانید آن را بچرخانید. نگه‌داشتن دکمه، نقشه را به شمال برمی‌گرداند';
+  if(typeof watchId!=='undefined'&&watchId===null)m+=' — برای چرخش خودکار، GPS (دکمه‌ی موقعیت) را روشن کنید';say(m)}
+ else{auto=false;Rt=0;kick();ui();say('🧭 قطب‌نما خاموش شد: نقشه رو به شمال ثابت است؛ چرخش خودکار، چرخش با جهت گوشی و چرخش دو انگشتی غیرفعال است')}return en}
+const NC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar'),a=L.DomUtil.create('a','',d);a.id='gnCompass';a.href='#';a.setAttribute('role','button');cbtn=a;
+ a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><g id="gnNeedle" style="transform-origin:12px 12px"><path d="M12 2l4 10H8z" fill="#dc2626"/><path d="M12 22l-4-10h8z" fill="#475569"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></g><path id="gnCmpSlash" d="M4 4L20 20" stroke="#b91c1c" stroke-width="2.4" stroke-linecap="round"/></svg>';
+ L.DomEvent.disableClickPropagation(d);let ht=0,held=false;
+ const cancel=()=>{clearTimeout(ht);ht=0};
+ a.addEventListener('pointerdown',()=>{held=false;cancel();ht=setTimeout(()=>{ht=0;held=true;if(en){auto=false;Rt=0;kick();say('🧭 نقشه به شمال برگشت؛ قطب‌نما روشن است. برای چرخش دوباره‌ی خودکار، دکمه‌ی «موقعیت من» را بزنید')}else say('🧭 قطب‌نما خاموش است؛ برای استفاده یک بار لمس کنید')},550)});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>a.addEventListener(t,cancel));
+ L.DomEvent.on(a,'click',e=>{L.DomEvent.stop(e);if(held){held=false;return}toggle()});ui();return d}});
+new NC().addTo(map);needle=document.getElementById('gnNeedle');
+/* تبدیل مختصات رویداد صفحه به مختصات کادر نقشه‌ی چرخیده */
+const m2c=L.Map.prototype.mouseEventToContainerPoint;L.Map.prototype.mouseEventToContainerPoint=function(e){if(this!==map||!exp)return m2c.call(this,e);const r=wrap.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),c=Math.cos(R*rad),s=Math.sin(R*rad);return L.point(dx*c+dy*s+od/2,-dx*s+dy*c+od/2)};
+const dm=L.Draggable.prototype._onMove;L.Draggable.prototype._onMove=function(e){if(!exp||!this._startPoint||(e.touches&&e.touches.length>1))return dm.call(this,e);
+ const f=e.touches&&e.touches.length===1?e.touches[0]:e,dx=f.clientX-this._startPoint.x,dy=f.clientY-this._startPoint.y,c=Math.cos(R*rad),s=Math.sin(R*rad);
+ this._parentScale={x:1,y:1};return dm.call(this,{clientX:this._startPoint.x+dx*c+dy*s,clientY:this._startPoint.y-dx*s+dy*c,target:e.target,srcElement:e.srcElement,type:e.type,preventDefault:()=>e.preventDefault&&e.preventDefault(),stopPropagation:()=>e.stopPropagation&&e.stopPropagation()})};
+/* آیکون‌ها، پنجره‌ها و برچسب‌ها صاف می‌مانند: مبدأ چرخش را روی نقطه‌ی لنگر می‌گذاریم */
+const pu=L.Popup.prototype._updatePosition;L.Popup.prototype._updatePosition=function(){const r=pu.apply(this,arguments),c=this._container;if(c){const p=L.DomUtil.getPosition(c);c.style.transformOrigin=(c.offsetWidth/2+p.x)+'px '+(c.offsetHeight+p.y)+'px'}return r};
+const tp=L.Tooltip.prototype._setPosition;L.Tooltip.prototype._setPosition=function(){const r=tp.apply(this,arguments),c=this._container;if(c){const p=L.DomUtil.getPosition(c);c.style.transformOrigin=(c.offsetWidth/2+p.x)+'px '+(c.offsetHeight/2+p.y)+'px'}return r};
+const mp=L.Marker.prototype._setPos;L.Marker.prototype._setPos=function(){const r=mp.apply(this,arguments),i=this._icon;if(i){const p=L.DomUtil.getPosition(i);i.style.transformOrigin=(-(parseFloat(i.style.marginLeft)||0)+p.x)+'px '+(-(parseFloat(i.style.marginTop)||0)+p.y)+'px'}return r};
+['fitBounds','flyToBounds','flyTo'].forEach(n=>{const f=map[n];map[n]=function(){if(R||Rt||exp){auto=false;Rt=0;setRot(0)}return f.apply(this,arguments)}});
+/* چرخش دو انگشتی */
+const ang=e=>Math.atan2(e.touches[1].clientY-e.touches[0].clientY,e.touches[1].clientX-e.touches[0].clientX)/rad;
+wrap.addEventListener('touchstart',e=>{if(en&&e.touches.length===2){gest={a:ang(e),acc:0,on:false};layout()}else gest=null},{passive:true,capture:true});
+wrap.addEventListener('touchmove',e=>{if(!gest||e.touches.length!==2)return;const a=ang(e),d=nrm(a-gest.a);gest.a=a;gest.acc+=d;if(!gest.on&&Math.abs(gest.acc)>8){gest.on=true;auto=false}if(gest.on){Rt=nrm(R+d);setRot(Rt)}},{passive:true});
+const end=e=>{if(e.touches.length<2&&gest){gest=null;if(Math.abs(R)<.3){Rt=0;setRot(0)}}};wrap.addEventListener('touchend',end,{passive:true});wrap.addEventListener('touchcancel',end,{passive:true});
+/* جهت گوشی + جهت حرکت: آهسته/ایستاده ← سنسور قطب‌نمای گوشی؛ سریع (خودرو) ← جهت حرکت GPS. اختلاف این دو (انحراف مغناطیسی، نحوه‌ی نصب گوشی) هنگام حرکت خودکار یاد گرفته می‌شود */
+const brg=(a,b)=>{const y=Math.sin((b.lng-a.lng)*rad)*Math.cos(b.lat*rad),x=Math.cos(a.lat*rad)*Math.sin(b.lat*rad)-Math.sin(a.lat*rad)*Math.cos(b.lat*rad)*Math.cos((b.lng-a.lng)*rad);return(Math.atan2(y,x)/rad+360)%360};
+let hS=null,hAt=0,bias=0,biasN=0,fastAt=0,lastB=null,sensOn=false,absSeen=false,warned=false,sensT=0;
+const FAST_ON=3,FAST_OFF=1.5;
+const angOf=()=>{const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;return((a%360)+360)%360};
+/* جهت (درجه از شمال مغناطیسی) از زاویه‌های alpha/beta/gamma: گوشی ایستاده ← پشت گوشی؛ گوشی خوابیده ← بالای صفحه */
+function headingOf(al,be,ga,ang){const d=rad,cX=Math.cos(be*d),sX=Math.sin(be*d),cY=Math.cos(ga*d),sY=Math.sin(ga*d),cZ=Math.cos(al*d),sZ=Math.sin(al*d);
+ const R11=cZ*cY-sZ*sX*sY,R12=-cX*sZ,R13=cZ*sY+cY*sZ*sX,R21=cY*sZ+cZ*sX*sY,R22=cZ*cX,R23=sZ*sY-cZ*cY*sX,R33=cX*cY;
+ if(R33<-.3)return null;const ux=ang===90?-1:ang===270?1:0,uy=ang===0?1:ang===180?-1:0;
+ const e=-R13+ux*R11+uy*R12,n=-R23+ux*R21+uy*R22;if(Math.hypot(e,n)<.2)return null;return(Math.atan2(e,n)/rad+360)%360}
+function onO(ev){let h=null;
+ if(typeof ev.webkitCompassHeading==='number'&&!isNaN(ev.webkitCompassHeading)){h=ev.webkitCompassHeading;absSeen=true}
+ else if(ev.type==='deviceorientationabsolute'||ev.absolute===true){if(ev.alpha==null||ev.beta==null||ev.gamma==null)return;h=headingOf(ev.alpha,ev.beta,ev.gamma,angOf());absSeen=true}
+ else return;
+ if(h==null)return;const now=performance.now();
+ if(hS==null)hS=h;else{const dt=Math.min(.5,Math.max(.001,(now-hAt)/1000)),k=1-Math.exp(-dt/.3);hS=(hS+k*nrm(h-hS)+360)%360}hAt=now}
+function sensStart(){if(sensOn)return;sensOn=true;addEventListener('deviceorientationabsolute',onO,true);addEventListener('deviceorientation',onO,true);
+ clearTimeout(sensT);sensT=setTimeout(()=>{if(en&&sensOn&&!absSeen&&!warned){warned=true;say('سنسور قطب‌نمای گوشی در دسترس نیست؛ نقشه فقط با جهت حرکت (GPS) می‌چرخد')}},5000)}
+function sensStop(){if(!sensOn)return;sensOn=false;removeEventListener('deviceorientationabsolute',onO,true);removeEventListener('deviceorientation',onO,true);clearTimeout(sensT);hS=null;absSeen=false}
+function sensAsk(gesture){sensStart();const D=window.DeviceOrientationEvent;
+ if(gesture&&D&&typeof D.requestPermission==='function'){try{D.requestPermission().then(r=>{if(r!=='granted')setTimeout(()=>{if(en&&!absSeen)say('اجازه‌ی سنسور جهت داده نشد؛ نقشه فقط با جهت حرکت (GPS) می‌چرخد')},2000)}).catch(()=>{})}catch(e){}}}
+/* سرعت فعلی (m/s): ترجیحاً از GPS، وگرنه از جابه‌جایی */
+let spdC=null,spdAt=0;
+function speedNow(){try{if(typeof myFix!=='undefined'&&myFix&&isFinite(myFix.spd)&&myFix.spd!=null&&Date.now()-(myFix.t||0)<5000)return myFix.spd}catch(e){}return Date.now()-spdAt<2500?spdC:null}
+function isFast(){const v=speedNow(),now=Date.now();if(v!=null){if(v>=FAST_ON)fastAt=now;else if(v<FAST_OFF)fastAt=0}return fastAt>0&&now-fastAt<2500}
+function paintArrow(h){const m=document.querySelector('.me');if(!m)return;let i=m.querySelector('i');
+ if(h==null){if(m.dataset.cmp){delete m.dataset.cmp;if(!m.classList.contains('go'))m.classList.remove('dir')}return}
+ if(!i){i=document.createElement('i');m.appendChild(i)}m.dataset.cmp='1';m.classList.add('dir');i.style.setProperty('--hd',h+'deg')}
+const un=updNav;updNav=function(){const x=un.apply(this,arguments);try{if(myPos&&watchId!==null){const now=Date.now(),mp=L.latLng(myPos);if(!lp)lp={p:mp,t:now};else{const d=map.distance(lp.p,mp);if(d>=6){const sp=d/((now-lp.t)/1000),b=brg(lp.p,mp);lp={p:mp,t:now};spdC=sp;spdAt=now;
+ if(sp>=FAST_ON){fastAt=now;if(hS!=null){if(lastB!=null&&Math.abs(nrm(b-lastB))<6){const df=nrm(b-hS);bias=biasN?nrm(bias+.25*nrm(df-bias)):df;biasN++}}lastB=b}else lastB=null;
+ if(en&&auto&&sp>=1&&(isFast()||hS==null)&&window.gnFollow&&gnFollow()&&!busy()){Rt=nrm(-b);kick()}}}}}catch(e){}return x};
+/* چرخش با جهت گوشی (آهسته/ایستاده) و فلش کاربر */
+setInterval(()=>{if(!en||!sensOn||hS==null)return;const fast=isFast();if(fast){return}
+ const hc=(hS+bias+360)%360;paintArrow(hc);
+ if(auto&&window.gnFollow&&gnFollow()&&!busy()){const t=nrm(-hc);if(Math.abs(nrm(t-Rt))>2){Rt=t;kick()}}},120);
+window.gnHeading={headingOf,get:()=>({hS,bias,biasN,fast:isFast(),sensOn,absSeen}),feed:onO};
+document.getElementById('bM').addEventListener('click',()=>{if(en){auto=true;lp=null;sensAsk(true)}});
+setInterval(()=>{if(busy()&&(R||Rt)){auto=false;Rt=0;kick()}},400);
+window.addEventListener('resize',()=>{if(exp){od=0;layout();setRot(R)}});if(en)sensAsk(false)})();
 </script>
 </body>
 </html>
