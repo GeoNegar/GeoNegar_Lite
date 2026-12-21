@@ -3395,14 +3395,15 @@ function labPlace(items,maxN,cell){
   for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const k=gx+','+gy;(grid.get(k)||grid.set(k,[]).get(k)).push(it)}
   out.push(it)}
  return out}
+const _labAll=new Set();
 const LabelLayer=L.Layer.extend({
  initialize(L_){this.L_=L_;this._items=null},
  onAdd(map){
   if(!map.getPane('labelPane')){const p=map.createPane('labelPane');p.style.zIndex=450;p.style.pointerEvents='none'}
   const c=this._c=L.DomUtil.create('canvas','wg-labels');c.style.pointerEvents='none';c.style.position='absolute';
-  map.getPane('labelPane').appendChild(c);
+  map.getPane('labelPane').appendChild(c);_labAll.add(this);
   map.on('moveend zoomend resize',this._draw,this);map.on('zoomstart',this._hide,this);this._draw()},
- onRemove(map){map.off('moveend zoomend resize',this._draw,this);map.off('zoomstart',this._hide,this);L.DomUtil.remove(this._c);this._c=null},
+ onRemove(map){map.off('moveend zoomend resize',this._draw,this);map.off('zoomstart',this._hide,this);_labAll.delete(this);L.DomUtil.remove(this._c);this._c=null},
  invalidate(){this._items=null;this._draw()},
  _hide(){if(this._c)this._c.style.visibility='hidden'},
  _build(){
@@ -3422,21 +3423,24 @@ const LabelLayer=L.Layer.extend({
   const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,sz.x,sz.y);
   if(!lab.on||m.getZoom()<lab.minZoom)return;
   if(!this._items)this._items=this._build();
+  /* نقشه‌ی چرخیده: متن لیبل خلاف چرخش نقشه چرخانده می‌شود تا روی صفحه همیشه راست و خوانا بماند؛ جای‌گذاری بدون هم‌پوشانی در چارچوب صفحه انجام می‌شود */
+  const RR=(window.gnRot&&gnRot.get().R)||0,rr=RR*Math.PI/180,cr=Math.cos(rr),sr=Math.sin(rr),hx=sz.x/2,hy=sz.y/2;
   const b=m.getBounds().pad(0.05),fs=lab.size,font=(lab.bold?'bold ':'')+fs+'px "'+lab.font+'",sans-serif';
   ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   const dy=fs/2+(L_.icon==='circle'?10:(ICONS[L_.icon]&&ICONS[L_.icon][2]?6:16)),vis=[];
   for(const it of this._items){
    if(!b.contains([it.lat,it.lng]))continue;
    if(symHidden(L_,it.f))continue;
-   const p=m.latLngToContainerPoint([it.lat,it.lng]);
-   vis.push({x:p.x,y:p.y+(it.pt?dy:0),w:ctx.measureText(it.t).width+6,h:fs+4,it})}
+   const p=m.latLngToContainerPoint([it.lat,it.lng]),ox=p.x,oy=p.y+(it.pt?dy:0),qx=ox-hx,qy=oy-hy;
+   vis.push({x:RR?hx+qx*cr-qy*sr:ox,y:RR?hy+qx*sr+qy*cr:oy,ox,oy,w:ctx.measureText(it.t).width+6,h:fs+4,it})}
   const placed=labPlace(vis,1200);
   for(const v of placed){
    const it=v.it;
-   ctx.save();ctx.translate(v.x,v.y);
+   ctx.save();ctx.translate(v.ox,v.oy);if(RR)ctx.rotate(-rr);
    if(lab.halo!=='none'){ctx.lineWidth=Math.max(3,fs/4);ctx.strokeStyle=lab.halo;ctx.strokeText(it.t,0,0)}
    ctx.fillStyle=lab.color==='auto'?(symColor(L_,it.f)||L_.color):lab.color;ctx.fillText(it.t,0,0);ctx.restore()}}
 });
+let _labT=0;window.gnLabRefresh=function(){if(_labT)return;_labT=setTimeout(()=>{_labT=0;try{_labAll.forEach(x=>{if(x._map&&x._c)x._draw()})}catch(e){}},90)};
 function labApply(L_){
  const on=!!(L_.lab&&L_.lab.on);
  if(!on){if(L_.labL&&map.hasLayer(L_.labL))map.removeLayer(L_.labL);saveL(L_);return}
@@ -9831,7 +9835,7 @@ function origins(){try{map.eachLayer(l=>{if(l._icon&&l._setPos&&l._latlng)l._set
 function layout(){const need=Math.abs(R)>.3||Math.abs(Rt)>.3||!!gest,w=wrap.clientWidth,h=wrap.clientHeight,d=Math.ceil(Math.hypot(w,h))+2,s=mapEl.style;
  if(need&&(!exp||od!==d)){exp=true;od=d;s.inset='auto';s.left='50%';s.top='50%';s.width=d+'px';s.height=d+'px';s.marginLeft=s.marginTop=(-d/2)+'px';map.invalidateSize({animate:false});origins()}
  else if(!need&&exp){exp=false;od=0;s.inset='';s.left=s.top=s.width=s.height=s.marginLeft=s.marginTop=s.transform='';map.invalidateSize({animate:false})}}
-function setRot(v){R=nrm(v);layout();if(exp)mapEl.style.transform='rotate('+R+'deg)';root.style.setProperty('--rot',R+'deg');if(needle)needle.style.transform='rotate('+R+'deg)'}
+function setRot(v){R=nrm(v);layout();if(exp)mapEl.style.transform='rotate('+R+'deg)';root.style.setProperty('--rot',R+'deg');if(needle)needle.style.transform='rotate('+R+'deg)';if(window.gnLabRefresh)gnLabRefresh()}
 function tick(){raf=0;const d=nrm(Rt-R);if(Math.abs(d)>.15){setRot(R+d*.2);raf=requestAnimationFrame(tick)}else if(R!==Rt){setRot(Rt)}}
 const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 window.gnRot={get:()=>({R,Rt,exp,od,auto,en}),set:v=>{if(!en)return;auto=false;Rt=nrm(v);setRot(Rt)},north:()=>{auto=false;Rt=0;kick()},snap:()=>{Rt=0;gest=null;setRot(0)},enabled:()=>en,toggle:()=>toggle()};
