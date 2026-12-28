@@ -1,0 +1,3 @@
+GeoNegar
+Version: 02.01.10
+Change: License device QR and copy support
