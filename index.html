@@ -5,7 +5,7 @@
 <script>
 /* ترتیب: لوگو ← اعلان نسخه‌ی جدید ← صفحه‌ی ورود با نسخه‌ی جدید */
 try{if(sessionStorage.getItem('gnSkipSp')){sessionStorage.removeItem('gnSkipSp');const st=document.createElement('style');st.textContent='#startupSplash{display:none!important}';document.documentElement.appendChild(st)}}catch(e){}
-window.gnVer=(async()=>{const PV='webgis-lite-v02.01.08-r24';try{const sw=navigator.serviceWorker;if(!sw||!sw.controller||!navigator.onLine||!window.caches)return;
+window.gnVer=(async()=>{const PV='webgis-lite-v02.01.08-r25';try{const sw=navigator.serviceWorker;if(!sw||!sw.controller||!navigator.onLine||!window.caches)return;
 const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);const x=await(await fetch('./sw.js?u='+Date.now(),{cache:'no-store',signal:c.signal})).text();clearTimeout(t);
 const v=(x.match(/const V='([^']+)'/)||[])[1];if(v&&v!==PV&&sessionStorage.getItem('gnU')!==v&&sessionStorage.getItem('gnLater')!==v)window.gnUpd=v}catch(e){}})();
 (async()=>{await window.gnVer;const v=window.gnUpd;if(!v)return;const z=ms=>new Promise(r=>setTimeout(r,ms));
@@ -399,7 +399,7 @@ html,body{overscroll-behavior-y:contain}
 
 
 /* ===== login gate / session / security page (v1.05.49) ===== */
-html.gn-locked body>*:not(#gnGate):not(#startupSplash):not(#gnUpd){visibility:hidden!important}
+html.gn-locked body>*:not(#gnGate):not(#startupSplash):not(#gnUpd):not(#gnBoot){visibility:hidden!important}
 #gnGate{position:fixed;inset:0;z-index:19000;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto;background:radial-gradient(circle at 50% 30%,#eaf5f2 0,#d3e6e0 55%,#bcd6cf 100%);font-family:inherit}
 html[data-theme=dark] #gnGate{background:radial-gradient(circle at 50% 30%,#232b33 0,#14181d 70%)}
 #gnCard{width:100%;max-width:380px;background:#fff;color:#17261f;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.22);padding:22px 20px 18px;margin:auto}
@@ -1629,9 +1629,9 @@ button:disabled{opacity:.55}
 (function(){var fe=null,shown=false;addEventListener('error',function(e){if(!fe&&e&&e.message)fe=e.message+(e.lineno?' (خط '+e.lineno+')':'')});
 var FILES=['lib/leaflet.min.js','lib/turf.min.js','lib/jszip.min.js','mbtiles.js'];
 function reset(){var P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}try{if(window.caches)P.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}Promise.all(P).catch(function(){}).then(function(){location.reload()})}
-window.__gnBootFail=function(why){if(shown)return;shown=true;var d=document.createElement('div');d.dir='rtl';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#fff3cd;color:#5c3b00;border:2px solid #e0a800;border-radius:12px;padding:12px;font:14px/1.9 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+window.__gnBootFail=function(why){if(shown)return;shown=true;var d=document.createElement('div');d.id='gnBoot';d.dir='rtl';d.style.cssText='visibility:visible;position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#fff3cd;color:#5c3b00;border:2px solid #e0a800;border-radius:12px;padding:12px;font:14px/1.9 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';
  var h='<b>⚠️ فایل‌های برنامه کامل بارگذاری نشده است</b><br>'+why+'<br><small>اگر برنامه را روی GitHub Pages یا هاست گذاشته‌اید، باید تمام فایل‌ها و پوشه‌ها (به‌ویژه پوشه‌ی <b>lib</b> و فایل <b>mbtiles.js</b>) کنار index.html باشند. اگر نسخه‌ی قدیمی در حافظه مانده، دکمه‌ی زیر را بزنید.</small><br>';
- d.innerHTML=h;var b=document.createElement('button');b.textContent='پاک‌سازی حافظهٔ برنامه و بارگذاری مجدد';b.style.cssText='margin-top:6px;padding:10px 14px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:700 14px sans-serif';b.onclick=reset;d.appendChild(b);(document.body||document.documentElement).appendChild(d)};
+ d.innerHTML=h;var b=document.createElement('button');b.textContent='پاک‌سازی حافظهٔ برنامه و بارگذاری مجدد';b.style.cssText='margin-top:6px;padding:10px 14px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:700 14px sans-serif';b.onclick=reset;d.appendChild(b);var c=document.createElement('button');c.textContent='بازنشانی تنظیمات نقشه (حساب و لایه‌ها پاک نمی‌شود)';c.style.cssText='margin:6px 0 0 6px;padding:10px 14px;border:0;border-radius:10px;background:#b45309;color:#fff;font:700 14px sans-serif';c.onclick=function(){try{Object.keys(localStorage).filter(function(k){return /^(lite:)?(webgis_|mbt_)/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}reset()};d.appendChild(c);(document.body||document.documentElement).appendChild(d)};
 window.__gnFirstErr=function(){return fe};
 if(typeof L==='undefined'||typeof turf==='undefined'||typeof JSZip==='undefined'){var miss=[];Promise.all(FILES.map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){if(!r.ok)miss.push(u)}).catch(function(){miss.push(u+' (عدم دسترسی)')})})).then(function(){window.__gnBootFail(miss.length?'فایل‌های یافت‌نشده روی سرور:<br><b dir="ltr" style="display:block;text-align:left">'+miss.join('<br>')+'</b>':'کتابخانه‌های نقشه اجرا نشدند (احتمالاً نسخهٔ قدیمی یا ناقص در حافظه).')})}})();
 </script>
@@ -9662,7 +9662,7 @@ const GNL=(()=>{
    if(x.locked)await log('lock','قفل '+fa(x.ms/60000)+' دقیقه‌ای',u.slice(0,40));
    if(x.captcha)captcha=GNA.mkCaptcha();
    busy=false;setMsg(x.locked?'':'نام کاربری یا رمز عبور درست نیست.');renderLogin()
-  }catch(e){busy=false;if(/GNSEC|is not defined/.test(String(e&&e.message))&&window.__gnBootFail){window.__gnBootFail('برنامه به‌طور کامل اجرا نشده است'+(window.__gnFirstErr&&window.__gnFirstErr()?'<br><small dir="ltr" style="display:block;text-align:left">'+String(window.__gnFirstErr()).replace(/</g,'&lt;')+'</small>':''));setMsg('برنامه کامل بارگذاری نشده است؛ پیام بالای صفحه را ببینید.')}else setMsg('خطای غیرمنتظره: '+e.message);renderLogin()}}
+  }catch(e){busy=false;if(/GNSEC|is not defined/.test(String(e&&e.message))&&window.__gnBootFail){window.__gnBootFail('برنامه به‌طور کامل اجرا نشده است'+(window.__gnFirstErr&&window.__gnFirstErr()?'<br><small dir="ltr" style="display:block;text-align:left">'+String(window.__gnFirstErr()).replace(/</g,'&lt;')+'</small>':''));setMsg('برنامه کامل اجرا نشد'+(window.__gnFirstErr&&window.__gnFirstErr()?' — خطای اصلی: '+window.__gnFirstErr():'')+' — کادر زرد بالای صفحه را ببینید.')}else setMsg('خطای غیرمنتظره: '+e.message);renderLogin()}}
  /* --- فعال‌سازی یک‌باره‌ی رمزنگاری برای حساب‌های قدیمی --- */
  function renderMigrate(A,p,na){
   brandMode='migrate';stop();mark();
